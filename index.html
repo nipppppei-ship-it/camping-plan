@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Camping Plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f6f4f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Camping Plan</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#26302b; --sub:#68726c; --line:#d9ddd6; --accent:#2f6f4f; --warn:#c0392b;
+  --site:#fbfaf4; --grid:#e4e6dc; --chip:#eef1ea;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171a18; --panel:#212622; --ink:#e8ece6; --sub:#9aa59d; --line:#38403a; --accent:#6fbf93; --warn:#ff7a6b;
+  --site:#1d211e; --grid:#2c332e; --chip:#2b322d;}
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr;}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .sub{color:var(--sub);font-size:12px}
+main{display:grid;grid-template-rows:minmax(40%,1fr) minmax(0,46%);min-height:0}
+@media(min-width:900px){main{grid-template-rows:1fr;grid-template-columns:1fr 380px}}
+#stage{position:relative;min-height:0;min-width:0;overflow:hidden}
+svg#cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg)}
+#bar{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#bar button{pointer-events:auto}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:34px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.danger{color:var(--warn);border-color:var(--warn)}
+#bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+#panel{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+@media(min-width:900px){#panel{border-top:0;border-left:1px solid var(--line)}}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 4px;font-size:13px;border-bottom:2px solid transparent}
+#tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+#body{overflow:auto;padding:10px 12px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+h3{font-size:12px;color:var(--sub);margin:14px 0 6px;font-weight:600;letter-spacing:.02em}
+h3:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row .nm{flex:1;min-width:0}
+.row .nm b{font-weight:500}
+.row .meta{color:var(--sub);font-size:12px;word-break:keep-all}
+.row .ctl{display:flex;flex-direction:column;gap:4px}
+.row .ctl button{min-height:26px;padding:2px 8px;font-size:12px}
+.row .ctl button.on{background:var(--chip);border-color:var(--accent);color:var(--accent)}
+.row .acts{display:flex;align-items:center;gap:6px}
+.badge{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--sub);margin-left:4px;vertical-align:1px}
+.badge.ok{background:#dcefe3;color:#1f6b43}
+.badge.est{background:#fbe9c9;color:#8a5a00}
+.badge.user{background:#dde7fb;color:#26498f}
+@media(prefers-color-scheme:dark){.badge.ok{background:#1f3a2b;color:#8fd6ae}.badge.est{background:#4a3a14;color:#f0c46a}.badge.user{background:#22304d;color:#9db8f2}}
+label.f{display:flex;align-items:center;gap:8px;margin:6px 0}
+label.f span{width:84px;color:var(--sub);font-size:12px;flex:none}
+input[type=number],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+textarea{height:80px;font-size:12px;font-family:ui-monospace,monospace}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--sub);line-height:1.6;margin:6px 0}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt button{min-height:28px;padding:2px 8px}
+.msg{font-size:12px;color:var(--accent);min-height:18px;margin:4px 0}
+#panel{position:relative;z-index:5}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#body{-webkit-overflow-scrolling:touch}
+@supports(height:100dvh){#app{height:100dvh}}
+#errbar{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:6px 10px;white-space:pre-wrap;display:none}
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;left:0;right:0;top:0;z-index:99;background:#c0392b;color:#fff;padding:10px 12px;font-size:13px">JavaScriptが無効のため動きません(「ファイル」アプリのプレビューでは動作しません)。Safariなどのブラウザで開いてください。</div></noscript>
+<div id="app">
+  <header>
+    <h1>キャンプ レイアウト</h1>
+    <span class="sub">スノーピーク手持ちギア・真上から見た2D(単位 cm)</span>
+  </header>
+  <main>
+    <div id="stage">
+      <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="bar">
+        <button data-act="undo" title="元に戻す">↶ 戻す</button>
+        <button data-act="rotL">⟲ 15°</button>
+        <button data-act="rotR">⟳ 15°</button>
+        <button data-act="rot90">90°</button>
+        <button data-act="dup">複製</button>
+        <button data-act="del" class="danger">外す</button>
+        <button data-act="delall" class="danger">全外し</button>
+        <button data-act="multi" id="bmulti">複数選択</button>
+        <button data-act="box" id="bbox">範囲選択</button>
+        <button data-act="fit">全体表示</button>
+      </div>
+    </div>
+    <div id="panel">
+      <div id="tabs">
+        <button data-tab="maku" class="on">幕</button>
+        <button data-tab="gear">ギア</button>
+        <button data-tab="site">区画・表示</button>
+        <button data-tab="sel">選択中</button>
+        <button data-tab="save">保存</button>
+      </div>
+      <div id="body"></div>
+    </div>
+  </main>
+</div>
+<script>
+window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';document.body.appendChild(b);}b.style.display='block';b.textContent+=(e.message||'error')+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')\n';});
+</script>
+<script>
+"use strict";
+/* ---------- ギアデータ(単位 cm)。f: ok=公式で確認 / est=目安・要確認 ---------- */
+const CAT = {tent:'テント',tarp:'タープ',table:'テーブル',chair:'チェア・ベンチ',fire:'焚火台・火器',other:'その他'};
+const COLOR = {tent:'#8fb996',tarp:'#9ec5d6',table:'#d9b382',chair:'#c9a0c7',fire:'#e08a6b',other:'#b9bdb5'};
+const BR='#8a6a52', IV='#efe7d0';
+const COLOR2 = {tent:'#a88d70',tarp:'#a9b58a',table:'#d8b27c',chair:'#9fb4c4',fire:'#6b6b6b',other:'#cfc9b4'};
+const GCOL = {'t-landlock':BR,'t-plandlock':IV,'t-alpha':IV,'t-amenity':IV,'p-hexaevo':BR,'p-hexaevo-iv':IV,'f-igt2':'#9aa3a8','f-igt3':'#9aa3a8','f-igt4':'#9aa3a8','o-cot':'#8f9b6a','o-sheet':'#c46a4a','o-hexamat':'#b9b5a5'};
+const fillOf=g=>S.color!==false?(GCOL[g.id]||COLOR2[g.c]):COLOR[g.c];
+const G = (id,n,s,c,w,d,h,q,f,note,sh)=>({id,n,s,c,w,d,h,q,f,note,sh:sh||'rect'});
+const GEAR = [
+ G('t-landlock','ランドロック TP-671R','ランドロック','tent',625,405,205,1,'ok','公式 設営サイズ 625×405×205(h)cm。取扱説明書TP-671Rの上から見た図で外形・インナー・フレームを表示'),
+ G('t-plandlock','パーフェクトランドロック アイボリー','Pランドロック','tent',625,405,205,1,'ok','US公式ページ In Use 625×405×205(h)cm。取扱説明書TP-671IVの図(625×405、リビング385+インナー240)で外形・インナーを表示。前室パネルを張り出した時の広がりは未確認'),
+ G('t-alpha','アルファブリーズ SD-480-IV-US','アルファブリーズ','tent',450,270,194,1,'ok','公式取扱説明書の寸法図(ご提供のスクリーンショット)より 全長450×幅270cm、高さ194cm、室内高186cm。本体部分は278×258cm'),
+ G('t-zeiz','ゼイズ Pro. TP-550','ゼイズPro.','tent',485,355,180,1,'ok','寸法図(Amazon商品ページの図・ご提供)より 全長485×全幅355cm、室内高180cm。インナー部分は幅230×奥行き170cm'),
+ G('t-amenity','アメニティドームS アイボリー','アメニティS','tent',355,230,120,1,'ok','公式取扱説明書の寸法図(ご提供のスクリーンショット)より 全長355cm(前室150+室内150+後ろ55)×全幅230cm、室内高120cm、室内幅220cm'),
+ G('t-amenity-in','アメニティドームS インナーのみ','アメドS インナー','tent',150,220,120,1,'ok','公式取扱説明書の寸法図より インナー奥行150cm×インナー幅220cm、室内高120cm(フライなしでインナー単体で使う場合)'),
+ G('t-hexaease','ヘキサイーズ1 SDI-101','ヘキサイーズ1','tent',490,325,110,1,'ok','公式取扱説明書の寸法図(ご提供のスクリーンショット)より 本体 490×325cm(六角形で表示)、高さ110cm。ペグ・ロープまで含めた設営範囲は800×460cm','hex'),
+ G('t-landbreeze','ランドブリーズ Pro.air DUO FES-652','ランドブリーズDUO','tent',270,315,145,1,'ok','公式取扱説明書の寸法図(ご提供のスクリーンショット・対応人数2名)より 全幅270×全長315cm、高さ145cm(室内高135cm)。室内は250×200cm'),
+ G('t-fal','ファル Pro.air 3 SSD-703','ファル3','tent',210,150,103,1,'est','英国公式サイトの表記 210×150×103(h)cm。3人用としては小さく見えるため要確認'),
+ G('t-ext4','タープ エクステンションテント4 FES-433','エクステンション4','tent',325,400,280,1,'ok','公式取扱説明書の寸法図(ご提供のスクリーンショット)より 外形 325×400cm、高さ280cm(低い側120cm)。図には他に370cm・215cmの記載あり。長方形で表示'),
+ G('p-hexaevo','HDタープ"シールド"ヘキサエヴォ Pro. TP-250R','ヘキサエヴォ','tarp',640,565,0,1,'ok','EC記載の本体サイズ640×565cm。公式取扱説明書の寸法図で 本体640×565cm、ペグ・ロープ込み920×1160cm、ウイングポール280cm。八角に見える外形も図どおり','hex'),
+ G('p-hexaevo-iv','HDタープ"シールド"ヘキサエヴォ Pro. アイボリー TP-260IV','ヘキサエヴォIV','tarp',640,565,0,1,'ok','TP-250R(アイボリーでない方)と同じサイズとして登録(ご指示)。本体サイズ640×565cm。公式取扱説明書の寸法図で 本体640×565cm、ペグ・ロープ込み920×1160cm、ウイングポール280cm。八角に見える外形も図どおり','hex'),
+ G('p-mawe','HDタープ"シールド"メーヴェ L TP-511','メーヴェL','tarp',480,510,0,1,'est','公式取扱説明書の寸法図(ご提供のスクリーンショット・対応人数6名)より 本体の奥行き510cm(図の数字)。本体の横幅480cmは図に数字がなく、縮尺からの概算。ペグ・ロープまで含めた設営範囲は710×920cm。ウイングポール240cm×2','hex'),
+ G('p-elfield','エルフィールドヘキサ Pro.air FES-330','エルフィールド','tarp',360,355,0,1,'ok','公式取扱説明書の寸法図(ご提供のスクリーンショット)より 本体 幅360×縦355cm(六角形で表示)。図の縦横比は数字と合っておらず、縦355cmの測り方は図から確実には読み取れない。ウイングポール210cm×2','hex'),
+ G('f-igt2','セパレートIGTフレーム 2ユニット CK-902','IGT 2','table',59.6,49.6,2.8,1,'ok','公式 596×496×28mm'),
+ G('f-igt3','セパレートIGTフレーム 3ユニット CK-903','IGT 3','table',84.6,49.6,2.8,1,'ok','公式 846×496×28mm'),
+ G('f-igt4','セパレートIGTフレーム 4ユニット CK-904','IGT 4','table',109.6,49.6,2.8,1,'ok','公式 1096×496×28mm'),
+ G('f-mft','マルチファンクションテーブル Light Bamboo CK-116TL','MFテーブル','table',84.6,49.6,2.5,1,'ok','公式 846×496×25mm'),
+ G('f-mftc','マルチファンクションテーブルコーナーR竹 CK-119TR','MFコーナー','table',49.6,49.6,2.5,1,'ok','公式 496×496×25mm'),
+ G('f-slide','スライドトップハーフ竹 CK-153TR','スライドハーフ','table',42.3,22,3.3,1,'ok','公式 423×220×33mm'),
+ G('f-lowtable','ワンアクションローテーブル竹 LV-100TR','ローテーブル','table',84.6,49.6,40,1,'ok','公式 846×496×400(h)mm'),
+ G('f-chabu','ワンアクションちゃぶ台竹 M LV-071TR','ちゃぶ台M','table',65,65,21,1,'ok','公式 φ650×210(h)mm','circle'),
+ G('f-my','Myテーブル竹 LV-034TR','Myテーブル','table',45,33.5,38.5,2,'ok','公式 450×335×385(h)mm'),
+ G('f-shelf','フォールディングシェルフ Light Bamboo LV-065TL','シェルフ','table',84.6,34,39.7,1,'ok','公式 846×340×397mm'),
+ G('c-low30','ローチェア30 LV-091','ローチェア30','chair',58,65,86,2,'ok','公式 580×650×860(h)mm、座面高300mm'),
+ G('c-lowshort','ローチェアショート LV-093','ローチェアS','chair',58,65,69,2,'ok','公式 580×650×690(h)mm'),
+ G('c-sofa','ラックソット ソファ仕様(SET-220)','ラックソット ソファ','chair',150,75,83,1,'ok','公式 ソファ時1500×750×830(h)mm、座面1500×500mm、座面高370mm。ベースユニット3+背もたれ2+クッション4(アームレスト付き)'),
+ G('c-cot','ラックソット ベッド仕様(SET-220)','ラックソット ベッド','chair',200,75,37,1,'ok','公式 コット時2000×750×370(h)mm。ベースユニット3+クッション4を一直線に連結'),
+ G('c-fdwide','FDチェアワイド グレー LV-077GY','FDワイド','chair',59.5,58,84,2,'ok','公式 595×580×840(h)mm、座面高460mm'),
+ G('c-fdkid','FD KID\'Sチェア グレー LV-073KGY','FDキッズ','chair',57,50,79,1,'ok','公式 570×500×790(h)mm、座面高490mm'),
+ G('c-bench','メッシュFDベンチ ブラック LV-071M-BK','FDベンチ','chair',109.5,33,36,1,'ok','公式 1095×330×360(h)mm'),
+ G('c-cushion','ラウンジクッション TM-096','クッション','chair',50,50,5,4,'ok','公式 φ500×50mm','circle'),
+ G('x-fireS','焚火台 S ST-031R','焚火台S','fire',28.5,28.5,20.5,1,'ok','公式 285×285×205mm'),
+ G('x-fireM','焚火台 M ST-033R','焚火台M','fire',35,35,24.8,1,'ok','公式 350×350×248mm'),
+ G('x-goen','ギガパワーLIストーブ 剛炎','剛炎','fire',35,42,0,1,'user','ご提供の値 350×420mm(商品名は剛炎=ギガパワーLIストーブ剛炎と解釈)。高さは未登録'),
+ G('x-takudo','タクード(石油コンロ)','タクード','fire',38,38,0,1,'user','ご提供の値 380×380mm。高さは未登録'),
+ G('o-shelfc','シェルフコンテナ 25','シェルフC25','other',52,32.5,21,2,'ok','公式 520×325×210mm'),
+ G('o-sheet','リビングシート TM-380','リビングシート','other',160,300,1,1,'ok','公式 160×300×10mm'),
+ G('o-hexamat','リビングシート ヘキサ マットセット FES-198','ヘキサマット','other',345,315,1.3,1,'ok','公式 345×315×13mm(六角形)'),
+ G('o-cot','スノーピークコット ハイテンション BD-030R','コット','other',200,65,32,2,'ok','公式 使用時 2000×650×320mm')
+];
+const FLAG = {ok:'公式',est:'目安・要確認',user:'手入力'};
+/* ペグ・ロープまで含めた設営範囲(切り替え表示用) */
+const WIDE = {
+ 't-hexaease':{w:1044,d:726,f:'est',bdx:49,note:'ペグ・ロープ込み(取扱説明書の張り方の図より概算: 前側二又9m、後側二又5m、2.5m×5)',pegs:[[-0.000,0.087,0],[-0.000,0.913,0],[0.494,-0.001,1],[0.741,0.071,2],[0.494,1.001,5],[0.741,0.924,4],[0.923,0.178,[.78,.495]],[0.923,0.831,[.78,.495]],[1.000,0.500,3]]},
+ 'p-elfield':{w:644,d:563,f:'est',note:'ペグ・ロープ込み(取扱説明書の図の比率から概算)',pegs:[[0.212,0.000,0],[0.792,0.000,1],[0.212,1.000,4],[0.792,1.000,3],[0.000,0.310,5],[0.000,0.690,5],[1.000,0.310,2],[1.000,0.690,2]]},
+ 'p-mawe':{w:710,d:920,f:'ok',note:'ペグ・ロープ込み 710×920cm(公式取扱説明書の寸法図)',pegs:[[1,.036,1],[.709,0,1],[1,.964,3],[.709,1,3],[1,.429,2],[1,.571,2],[0,.472,5],[0,.528,5]]},
+ 'p-hexaevo':{w:920,d:1160,f:'ok',note:'ペグ・ロープ込み 920×1160cm(公式取扱説明書TP-250Rの寸法図)',pegs:[[.5,0,0],[0,.319,7],[1,.319,1],[0,.683,5],[1,.683,3],[.5,1,4]]},
+ 'p-hexaevo-iv':{w:920,d:1160,f:'ok',note:'ペグ・ロープ込み 920×1160cm(公式取扱説明書TP-260IVの寸法図)',pegs:[[.5,0,0],[0,.319,7],[1,.319,1],[0,.683,5],[1,.683,3],[.5,1,4]]}
+};
+
+/* ---------- 上から見た形(公式の取扱説明書の図から読み取った概形)----------
+   座標は本体サイズの外接長方形を 0〜1 にした値((0,0)=左上)。寸法は公式値のまま、形だけ図に合わせて伸縮。
+   inner=インナー/寝室、door=出入口・前室側(図の張り出しから推定)、poles=ポール位置 */
+/* ランドロック取扱説明書(TP-671R p.36)の上から見た図を、外接長方形を0〜1にして取り込んだ線。m=1は上下反転して使う */
+const LL_ART=[
+ {d:'M0.499,1L0.854,1L1,0.87L1,0.129L0.854,0L0.143,0L0,0.129L0,0.87L0.143,1Z',k:'out'},
+ {d:'M0.143,1Q0.3,0.796 0.3,0.499Q0.3,0.204 0.143,0'},{d:'M0.382,1Q0.209,0.801 0.209,0.499Q0.209,0.198 0.382,0'},
+ {d:'M0.854,1Q0.697,0.796 0.697,0.499Q0.697,0.204 0.854,0'},{d:'M0.615,1Q0.788,0.801 0.788,0.499Q0.788,0.198 0.615,0'},
+ {d:'M0.697,0.499L0.3,0.499'},{d:'M0.499,0L0.499,1'},
+ {d:'M0.23,0.68L0,0.87'},{d:'M0.23,0.319L0,0.129'},{d:'M0.767,0.68L1,0.87'},{d:'M0.767,0.319L1,0.129'},
+ {d:'M0.48,0.935L0.365,0.935L0.293,0.734L0.43,0.734C0.452,0.734 0.476,0.748 0.48,0.935Z',k:'win'},
+ {d:'M0.646,0.935L0.522,0.935L0.522,0.734L0.681,0.734L0.646,0.935Z',k:'win'},
+ {d:'M0.48,0.935L0.365,0.935L0.293,0.734L0.43,0.734C0.452,0.734 0.476,0.748 0.48,0.935Z',k:'win',m:1},
+ {d:'M0.646,0.935L0.522,0.935L0.522,0.734L0.681,0.734L0.646,0.935Z',k:'win',m:1}
+];
+/* 取扱説明書の上から見た図(アルファブリーズ SD-480-IV-US / ランドブリーズ FES-652 / エクステンション4 FES-433 / ゼイズ TP-550 / ヘキサエヴォ TP-250R)を、外接長方形を0〜1にして取り込んだ線 */
+const ART_ALPHA=[
+ {d:'M0.864,0L0.243,0L0,0.158L0,0.839L0.243,1L0.864,1L1,0.498Z',k:'out'},
+ {d:'M0.854,0.971L0.25,0.971L0.25,0.027L0.854,0.027Z',k:'in'},
+ {d:'M0.787,0.926L0.357,0.926L0.357,0.641L0.787,0.641Z',k:'pad'},{d:'M0.787,0.641L0.357,0.641L0.357,0.356L0.787,0.356Z',k:'pad'},{d:'M0.787,0.356L0.357,0.356L0.357,0.071L0.787,0.071Z',k:'pad'},
+ {d:'M0,0.158L0.253,0.263'},{d:'M0,0.839L0.253,0.734'}
+];
+const ART_AMENITY=[
+ {d:'M0.089,0.000L0.838,0.000L1.000,0.503L0.838,1.000L0.348,1.000L0.171,0.939L0.000,0.456L0.089,0.000Z',k:'out'},
+ {d:'M0.348,0.000L0.348,1.000L0.838,0.000L0.838,1.000L0.348,0.000L0.171,0.939'},
+ {d:'M0.000,0.456L0.213,0.707'},
+ {d:'M0.089,0.000L0.302,0.251'},
+ {d:'M0.838,0.829C0.791,0.803 0.753,0.733 0.736,0.658C0.740,0.469 0.760,0.272 0.838,0.206'},
+ {d:'M0.500,1.000C0.461,0.939 0.396,0.760 0.396,0.505C0.396,0.251 0.475,0.031 0.512,0.000'},
+ {d:'M0.348,0.833C0.371,0.778 0.381,0.725 0.381,0.628L0.381,0.262C0.368,0.247 0.352,0.228 0.348,0.171'},
+ {d:'M0.209,0.953C0.236,0.821 0.259,0.729 0.306,0.729L0.412,0.729'}
+];
+const ART_FAL=[
+ {d:'M0.494,0.000L0.920,0.180L1.000,0.493L0.920,0.818L0.494,1.000L0.068,0.818L0.000,0.649L0.000,0.349L0.068,0.180Z',k:'out'},
+ {d:'M0.069,0.182L0.918,0.816'},{d:'M0.069,0.818L0.918,0.182'}
+];
+const ART_LBZ=[
+ {d:'M0.429,1L1,0.902L1,0.328L0.571,0.228L0.427,0L0.015,0.07L0,0.326L0,0.9Z',k:'out'},
+ {d:'M0.955,0.875L0.426,0.966L0.036,0.875L0.036,0.353L0.565,0.262L0.955,0.353Z',k:'in'},
+ {d:'M0.091,0.87L0.9,0.87L0.9,0.615L0.091,0.615Z',k:'pad'},{d:'M0.091,0.613L0.9,0.613L0.9,0.358L0.091,0.358Z',k:'pad'},
+ {d:'M0,0.326Q-0.011,0.291 0.152,0.244Q0.191,0.236 0.271,0.222Q0.351,0.208 0.39,0.203Q0.563,0.193 0.571,0.228'},{d:'M0.39,0.203L0.427,0'},{d:'M0.015,0.07L0.152,0.244'}
+];
+const ART_EXT4=[
+ {d:'M0.997,0.5L0.997,0.77L0.682,1L0.028,0.903L0,0.5L0.028,0.098L0.682,0L0.997,0.231Z',k:'out'},
+ {d:'M0.677,0.499L0.613,0.961L0.078,0.871L0.078,0.128L0.612,0.038Z',k:'in'},
+ {d:'M0.991,0.231L0.681,0.5L0.991,0.77'},{d:'M0.676,0L0.681,0.5L0.676,1'},{d:'M0.028,0.903L0.07,0.499L0.028,0.098'},
+ {d:'M0.681,0.5L0.07,0.5'},{d:'M0.028,0.903L0.681,0.5'},{d:'M0.028,0.098L0.681,0.5'}
+];
+const ART_ZEIZ=[
+ {d:'M0,0.134L0.336,0L0.686,0L1,0.134L1,0.869L0.686,1L0.336,1L0,0.869Z',k:'out'},
+ {d:'M0.978,0.499L0.978,0.842L0.686,0.96L0.616,0.96L0.616,0.038L0.686,0.038L0.978,0.156Z',k:'in'},
+ {d:'M0.628,0.216L0.792,0.216L0.792,0.782L0.628,0.782Z',k:'pad'},{d:'M0.797,0.216L0.961,0.216L0.961,0.782L0.797,0.782Z',k:'pad'},
+ {d:'M0.686,0.999C0.513,0.929 0.388,0.732 0.388,0.499C0.388,0.266 0.513,0.069 0.686,0'},{d:'M0.336,0C0.509,0.069 0.633,0.266 0.633,0.499C0.633,0.732 0.509,0.929 0.336,0.999'},
+ {d:'M0.686,0C0.769,0.069 0.828,0.266 0.828,0.499C0.828,0.732 0.769,0.929 0.686,0.999'},{d:'M0.336,0.999C0.253,0.929 0.194,0.732 0.194,0.499C0.194,0.266 0.253,0.069 0.336,0'},
+ {d:'M0,0.127L0.336,0'},{d:'M0,0.871L0.336,0.999'},{d:'M0.686,0L1,0.127'},{d:'M0.686,0.999L1,0.871'},
+ {d:'M0,0.127L0.209,0.299'},{d:'M0,0.871L0.209,0.699'},{d:'M1,0.871L0.813,0.699'},{d:'M1,0.127L0.813,0.299'},
+ {d:'M0.235,0.25C0.243,0.215 0.252,0.183 0.262,0.153L0.47,0.152C0.448,0.182 0.43,0.216 0.414,0.252Z',k:'win'},
+ {d:'M0.235,0.749C0.243,0.783 0.252,0.815 0.262,0.845L0.47,0.847C0.448,0.816 0.43,0.783 0.414,0.746Z',k:'win'},
+ {d:'M0.787,0.25C0.779,0.215 0.77,0.183 0.76,0.153L0.552,0.152C0.574,0.182 0.592,0.216 0.608,0.252Z',k:'win'},
+ {d:'M0.787,0.749C0.779,0.783 0.77,0.815 0.76,0.845L0.552,0.847C0.574,0.816 0.592,0.783 0.608,0.746Z',k:'win'}
+];
+const ART_HEXAEVO=[
+ {d:'M0.5,1Q0.389,0.845 0.267,0.787Q0.144,0.729 0,0.746L0.107,0.499L0,0.251Q0.144,0.268 0.267,0.21Q0.389,0.152 0.5,0Q0.612,0.152 0.734,0.21Q0.857,0.268 1,0.251L0.894,0.499L1,0.746Q0.857,0.729 0.734,0.787Q0.612,0.845 0.5,1Z',k:'out'}
+];
+/* ---------- 家具・小物の俯瞰イラスト(商品写真を見て自作。座標はcm、原点=中心、奥(上)が背もたれ側) ---------- */
+const BAM='#dcbb7e',BAMD='#b08a4c',STL='#cfd3d6',STLD='#868d94',BLK='#33363a',FABB='#8c7761',FABD='#6f5d4b',CAN='#dccda6';
+const E={
+ r:(x,y,w,h,f,o={})=>`<rect x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${o.rx||0}" fill="${f}" ${o.s?`stroke="${o.s}" stroke-width="${o.sw||1}" vector-effect="non-scaling-stroke"`:''} ${o.op!=null?`opacity="${o.op}"`:''}/>`,
+ c:(x,y,r,f,o={})=>`<circle cx="${+x.toFixed(2)}" cy="${+y.toFixed(2)}" r="${+r.toFixed(2)}" fill="${f}" ${o.s?`stroke="${o.s}" stroke-width="${o.sw||1}" vector-effect="non-scaling-stroke"`:''} ${o.op!=null?`opacity="${o.op}"`:''}/>`,
+ l:(x1,y1,x2,y2,st,sw,op)=>`<line x1="${+x1.toFixed(2)}" y1="${+y1.toFixed(2)}" x2="${+x2.toFixed(2)}" y2="${+y2.toFixed(2)}" stroke="${st}" stroke-width="${sw||1}" stroke-linecap="round" vector-effect="non-scaling-stroke" ${op!=null?`opacity="${op}"`:''}/>`,
+ p:(d,f,o={})=>`<path d="${d}" fill="${f}" ${o.s?`stroke="${o.s}" stroke-width="${o.sw||1}" stroke-linejoin="round" vector-effect="non-scaling-stroke"`:''} ${o.op!=null?`opacity="${o.op}"`:''}/>`
+};
+const shadow=(w,d,rx)=>E.r(-w/2+1.5,-d/2+2.5,w,d,'rgba(0,0,0,.22)',{rx:rx||1});
+const grain=(w,d,n,circle)=>{let h='';for(let k=1;k<n;k++){const y=-d/2+d*k/n; const hc=circle?Math.sqrt(Math.max(0,(d/2)**2-y*y))*.92:w/2*.94; h+=E.l(-hc,y,hc,y,BAMD,.8,.5);} return h;};
+const woodTop=(w,d,n,rx)=>shadow(w,d,rx)+E.r(-w/2,-d/2,w,d,BAM,{rx:rx||1.2,s:BAMD,sw:1})+grain(w,d,n||6);
+const bracket=(x,y)=>E.r(x-1.6,y-0.2,3.2,2.6,'#e8eaec',{s:STLD,sw:.7});
+const takudo=(w,d)=>{const R=Math.min(w,d)/2,CH='#c9d3da',CHD='#7d8a93',G1='#3b4044',G2='#2b2f33';let h=E.c(1.2,2,R,'rgba(0,0,0,.22)')+E.c(0,0,R,G1,{s:'#23272a',sw:1})+E.c(0,0,R*.93,'none',{s:'#555c61',sw:.6});
+ // guard ring + 4 handles
+ h+=E.c(0,0,R*.82,'none',{s:CH,sw:2.4})+E.c(0,0,R*.82,'none',{s:CHD,sw:.6});
+ for(const a of[0,90,180,270]){const r=a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);h+=E.l(c*R*.5,sn*R*.5,c*R*.82,sn*R*.82,CH,1.6);}
+ h+=E.r(-R*.2,-R*.98,R*.4,R*.17,'none',{s:CH,sw:1.8,rx:1})+E.r(-R*.2,R*.81,R*.4,R*.17,'none',{s:CH,sw:1.8,rx:1})
+  +E.r(-R*.98,-R*.2,R*.17,R*.4,'none',{s:CH,sw:1.8,rx:1})+E.r(R*.81,-R*.2,R*.17,R*.4,'none',{s:CH,sw:1.8,rx:1});
+ // top plate with Y ridges
+ h+=E.c(0,0,R*.62,G2,{s:'#15181a',sw:1})+E.c(0,0,R*.56,G1,{s:'#555c61',sw:.7});
+ for(const a of[-90,30,150]){const r=a*Math.PI/180;for(const o of[-.12,0,.12]){const nx=-Math.sin(r)*R*o,ny=Math.cos(r)*R*o;h+=E.l(nx,ny,nx+Math.cos(r)*R*.5,ny+Math.sin(r)*R*.5,'#6a7278',.8,.8);}}
+ return h;};
+const amenIn=(w,d)=>{const x0=-w/2,y0=-d/2;let h=shadow(w,d,3)+E.r(x0,y0,w,d,'#d8cfba',{rx:9,s:'#6f6250',sw:1.1})+E.r(x0+5,y0+5,w-10,d-10,'#e8e1cf',{rx:6,s:'#a89a82',sw:.7});
+ h+=`<path d="M${x0},${(-d*.27).toFixed(1)} Q${(x0+w*.24).toFixed(1)},0 ${x0},${(d*.27).toFixed(1)}" fill="rgba(60,60,60,.10)" stroke="#6f6250" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+ for(const [cx,cy] of [[x0+7,y0+7],[-x0-7,y0+7],[x0+7,-y0-7],[-x0-7,-y0-7]]) h+=E.c(cx,cy,2.2,'#6f6250');
+ return h;};
+const goen=(w,d)=>{const R=Math.min(w,d)/2*.98,P=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+ let h=E.c(1.2,1.8,R,'rgba(0,0,0,.2)')+E.c(0,0,R,'#aeb5ba',{s:'#6d757b',sw:1.1})+E.c(0,0,R*.93,'#e3e7ea',{s:'#9aa2a8',sw:.6})+E.c(0,0,R*.5,'none',{s:'#b5bcc1',sw:R*.1,op:.9});
+ for(let k=0;k<20;k++){const [x,y]=P(k*Math.PI/10,R*.965);h+=E.c(x,y,R*.016,'#5d646a');}
+ // burner head
+ h+=E.c(0,0,R*.4,'#8f7e66',{s:'#5d5040',sw:.8})+E.c(0,0,R*.33,'#b8c0c6',{s:'#6d757b',sw:.7});
+ for(let k=0;k<6;k++){const [x,y]=P(k*Math.PI/3+Math.PI/6,R*.19);h+=`<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="${(R*.065).toFixed(2)}" ry="${(R*.04).toFixed(2)}" transform="rotate(${(k*60+30+90)} ${x.toFixed(2)} ${y.toFixed(2)})" fill="#4b4f53"/>`;}
+ h+=E.c(0,0,R*.055,'#d9dee2',{s:'#6d757b',sw:.6});
+ // 4 pot supports
+ for(const a of[-3*Math.PI/4,-Math.PI/4,Math.PI/4,3*Math.PI/4]){const [x1,y1]=P(a,R*.3),[x2,y2]=P(a,R*.9);h+=E.l(x1,y1,x2,y2,'#4a463f',R*.11)+E.l(x1,y1,x2,y2,'#8c857a',R*.045);h+=E.c(x2,y2,R*.05,'#6e675c',{s:'#3f3b35',sw:.6});}
+ return h;};
+const SOTF='#9d8672',SOTFD='#7a6552',SOTFR='#5a4d3f',ARMW='#e4c896';
+const sotStitch=(x,y,w,h)=>E.l(x+w*.18,y+h*.5,x+w*.82,y+h*.5,SOTFD,.6,.55);
+const sotSofa=(w,d)=>{const u=w/2,bk=d*.34,sd=d-bk,x0=-w/2,y0=-d/2;let h=shadow(w,d,3)+E.r(x0,y0,w,d,SOTFR,{rx:3,s:'#3e352b',sw:1});
+ for(let i=0;i<2;i++){const x=x0+i*u;h+=E.r(x+1.2,y0+1,u-2.4,bk-1.5,SOTF,{rx:3,s:SOTFD,sw:.8})+sotStitch(x+1.2,y0+1,u-2.4,bk-1.5)+E.r(x+1.2,y0+bk+.5,u-2.4,sd-1.7,'#a99281',{rx:3,s:SOTFD,sw:.8})+sotStitch(x+1.2,y0+bk+.5,u-2.4,sd-1.7);}
+ const aw=Math.min(20,w*.13),ad=Math.min(59,d*.8),ay=y0+d-ad-1.5;
+ h+=E.r(x0-.5,ay+2,aw,ad,'rgba(0,0,0,.2)',{rx:2})+E.r(x0,ay,aw,ad,ARMW,{rx:2,s:'#b79a62',sw:.9})+E.l(x0+aw*.35,ay+2,x0+aw*.35,ay+ad-2,'#c9ac74',.5,.7)+E.l(x0+aw*.7,ay+2,x0+aw*.7,ay+ad-2,'#c9ac74',.5,.7)
+  +E.r(-x0-aw-.5+0,ay+2,aw,ad,'rgba(0,0,0,.2)',{rx:2})+E.r(-x0-aw,ay,aw,ad,ARMW,{rx:2,s:'#b79a62',sw:.9})+E.l(-x0-aw*.35,ay+2,-x0-aw*.35,ay+ad-2,'#c9ac74',.5,.7)+E.l(-x0-aw*.7,ay+2,-x0-aw*.7,ay+ad-2,'#c9ac74',.5,.7);
+ return h;};
+const sotCot=(w,d)=>{const u=w/4,x0=-w/2,y0=-d/2;let h=shadow(w,d,3)+E.r(x0,y0,w,d,SOTFR,{rx:3,s:'#3e352b',sw:1});
+ for(let i=0;i<4;i++){const x=x0+i*u;h+=E.r(x+1,y0+1.2,u-2,d-2.4,i%2?'#a99281':SOTF,{rx:3,s:SOTFD,sw:.8})+E.l(x+u*.5,y0+d*.18,x+u*.5,y0+d*.82,SOTFD,.6,.55);}
+ return h;};
+const ART2={
+ 'f-igt2':(w,d)=>igt(w,d,2),'f-igt3':(w,d)=>igt(w,d,3),'f-igt4':(w,d)=>igt(w,d,4),
+ 'f-mft':(w,d)=>woodTop(w,d,7)+bracket(-w*.38,-d/2)+bracket(w*.38,-d/2),
+ 'f-mftc':(w,d)=>{const hw=w/2,hd=d/2;return E.p(`M${-hw+1.5} ${-hd+2.5}H${hw+1.5}V${hd+2.5}Q${-hw+1.5} ${hd+2.5} ${-hw+1.5} ${-hd+2.5}Z`,'rgba(0,0,0,.22)')+E.p(`M${-hw} ${-hd}H${hw}V${hd}Q${-hw} ${hd} ${-hw} ${-hd}Z`,BAM,{s:BAMD})+grain(w,d,6)+bracket(-w*.3,-d/2)+bracket(w*.3,-d/2);},
+ 'f-slide':(w,d)=>woodTop(w,d,3)+bracket(-w*.3,-d/2)+bracket(w*.3,-d/2),
+ 'f-lowtable':(w,d)=>woodTop(w,d,7,2.5)+E.r(-w/2+3,-d/2+3,w-6,d-6,'none',{s:BAMD,sw:.6,rx:1.5,op:.5}),
+ 'f-chabu':(w,d)=>E.c(1.5,2.5,w/2,'rgba(0,0,0,.22)')+E.c(0,0,w/2,BAM,{s:BAMD})+grain(w,d,8,true)+E.c(0,0,w/2-2.2,'none',{s:BAMD,sw:.7,op:.5}),
+ 'f-my':(w,d)=>woodTop(w,d,4,1.5),
+ 'f-shelf':(w,d)=>woodTop(w,d,3,1.5)+E.r(-w/2+2,-d/2+2,w-4,d-4,'none',{s:BAMD,sw:.6,rx:1,op:.5}),
+ 'c-low30':(w,d)=>lowChair(w,d),'c-lowshort':(w,d)=>lowChair(w,d),
+ 'c-fdwide':(w,d)=>fdChair(w,d),'c-fdkid':(w,d)=>fdChair(w,d),
+ 'c-bench':(w,d)=>shadow(w,d,2)+E.r(-w/2,-d/2,w,d,'#3c4044',{rx:2,s:BLK,sw:1})+(()=>{let h='';for(let x=-w/2+5;x<w/2-4;x+=3.2)h+=E.l(x,-d/2+2,x,d/2-2,'#6a7076',.6,.7);for(let y=-d/2+4;y<d/2-3;y+=3.2)h+=E.l(-w/2+2,y,w/2-2,y,'#6a7076',.6,.7);return h;})()+E.r(-w/2,-d/2,4,d,BLK,{rx:1})+E.r(w/2-4,-d/2,4,d,BLK,{rx:1}),
+ 'c-sofa':(w,d)=>sotSofa(w,d),'c-cot':(w,d)=>sotCot(w,d),
+ 'c-cushion':(w,d)=>E.c(1.2,2,w/2,'rgba(0,0,0,.22)')+E.c(0,0,w/2,'#e8863a',{s:'#b4611f'})+E.c(0,0,w/2-3.5,'none',{s:'#f2a566',sw:1})+E.c(0,0,1.6,'#b4611f'),
+ 'x-fireS':(w,d)=>fire(w,d),'x-fireM':(w,d)=>fire(w,d),
+ 'x-goen':(w,d)=>goen(w,d),'t-amenity-in':(w,d)=>amenIn(w,d),'x-takudo':(w,d)=>takudo(w,d),
+ 'o-shelfc':(w,d)=>shadow(w,d,2)+E.r(-w/2,-d/2,w,d,'#b9bfc4',{rx:2.5,s:STLD})+E.r(-w/2+4,-d/2+3.5,w-8,d-7,'#8f979d',{rx:1.5,s:STLD,sw:.7})+E.r(-w/2+.8,-d*.18,3.2,d*.36,BAM,{rx:1,s:BAMD,sw:.7})+E.r(w/2-4,-d*.18,3.2,d*.36,BAM,{rx:1,s:BAMD,sw:.7}),
+ 'o-sheet':(w,d)=>E.r(-w/2+1.5,-d/2+2.5,w,d,'rgba(0,0,0,.18)',{rx:3})+E.r(-w/2,-d/2,w,d,'#a8978a',{rx:3,s:'#7d6e63'})+(()=>{let h='';for(let x=-w/2+w/3;x<w/2-1;x+=w/3)h+=E.l(x,-d/2+3,x,d/2-3,'#8c7b6f',.8,.6);for(let y=-d/2+d/6;y<d/2-1;y+=d/6)h+=E.l(-w/2+3,y,w/2-3,y,'#8c7b6f',.8,.6);return h;})()+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>E.c(a*(w/2-4),b*(d/2-4),1.8,'#5e5148')).join(''),
+ 'o-hexamat':(w,d)=>{const hx=(k,dx,dy)=>{const a=(w/2)*k,b=(d/2)*k,q=w/4*k;return `${-a+dx},${dy} ${-q+dx},${-b+dy} ${q+dx},${-b+dy} ${a+dx},${dy} ${q+dx},${b+dy} ${-q+dx},${b+dy}`};
+  return `<polygon points="${hx(1,1.5,2.5)}" fill="rgba(0,0,0,.18)"/><polygon points="${hx(1,0,0)}" fill="#3f352f" stroke="#2a231f" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polygon points="${hx(.93,0,0)}" fill="#7b6553" stroke="#5a4739" stroke-width=".8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+E.l(-w*.465,0,w*.465,0,'#5a4739',.8,.5)+E.l(-w*.2325,-d*.465,w*.2325,d*.465,'#5a4739',.8,.5)+E.l(-w*.2325,d*.465,w*.2325,-d*.465,'#5a4739',.8,.5);},
+ 'o-cot':(w,d)=>shadow(w,d,2)+E.r(-w/2+4,-d/2+4,w-8,d-8,CAN,{rx:2,s:'#b9a77c'})+E.r(-w/2+4,-d/2,w-8,4,STL,{rx:2,s:STLD,sw:.7})+E.r(-w/2+4,d/2-4,w-8,4,STL,{rx:2,s:STLD,sw:.7})+E.r(-w/2,-d/2+2,6,d-4,STL,{rx:2,s:STLD,sw:.7})+E.r(w/2-6,-d/2+2,6,d-4,STL,{rx:2,s:STLD,sw:.7})
+};
+function igt(w,d,n){ const t=3.4; let h=shadow(w,d,1)+E.r(-w/2,-d/2,w,t,BLK)+E.r(-w/2,d/2-t,w,t,BLK)+E.r(-w/2,-d/2,t,d,BLK)+E.r(w/2-t,-d/2,t,d,BLK);
+  for(let k=1;k<n;k++){ const x=-w/2+w*k/n; h+=E.r(x-1.2,-d/2,2.4,d,'#4a4e53'); }
+  for(let k=0;k<n;k++){ const x0=-w/2+w*k/n; h+=E.r(x0+t,-d/2+t,w/n-t*1.2,d-2*t,'rgba(255,255,255,.12)',{op:1}); } return h; }
+function lowChair(w,d){ const hw=w/2,hd=d/2; let h=shadow(w,d,3);
+  h+=E.r(-hw,-hd*.05,5,hd*1.05,BAM,{rx:2,s:BAMD,sw:.7})+E.r(hw-5,-hd*.05,5,hd*1.05,BAM,{rx:2,s:BAMD,sw:.7});
+  h+=E.r(-hw+4,-hd*.05,w-8,hd*1.0,FABB,{rx:2,s:FABD,sw:.8});
+  h+=E.r(-hw+4,-hd,w-8,hd*.98,FABD,{rx:4,s:'#54463a',sw:.8});
+  h+=E.l(-hw+9,-hd*.55,hw-9,-hd*.55,'#54463a',.8,.6);
+  for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) h+=E.c(a*(hw-2.5),b*(hd-3),2,STL,{s:STLD,sw:.7});
+  return h; }
+function fdChair(w,d){ const hw=w/2,hd=d/2; let h=shadow(w,d,2);
+  h+=E.l(-hw+2.5,-hd*.55,-hw+2.5,hd-2,BLK,2.4)+E.l(hw-2.5,-hd*.55,hw-2.5,hd-2,BLK,2.4)+E.l(-hw+2.5,hd-2,hw-2.5,hd-2,BLK,2.2);
+  h+=E.r(-hw+1,-hd*.55,w*.09,hd*1.0,BAM,{rx:1.5,s:BAMD,sw:.7})+E.r(hw-1-w*.09,-hd*.55,w*.09,hd*1.0,BAM,{rx:1.5,s:BAMD,sw:.7});
+  h+=E.r(-hw+4,-hd*.3,w-8,hd*1.0,FABB,{rx:1.5,s:FABD,sw:.8});
+  h+=E.r(-hw+3,-hd,w-6,hd*.22,FABD,{rx:2,s:'#54463a',sw:.8});
+  return h; }
+function fire(w,d){ const hw=w/2; let h=E.r(-hw+1.2,-hw+2,w,w,'rgba(0,0,0,.22)',{rx:1.5})+E.r(-hw,-hw,w,w,STL,{rx:1.5,s:STLD});
+  h+=E.r(-hw+w*.1,-hw+w*.1,w*.8,w*.8,'#9ea5ab',{s:STLD,sw:.8});
+  for(let k=1;k<5;k++){const t=-hw+w*.1+w*.8*k/5; h+=E.l(t,-hw+w*.12,t,hw-w*.12,'#7d848a',.7,.8)+E.l(-hw+w*.12,t,hw-w*.12,t,'#7d848a',.7,.8);}
+  h+=E.l(-hw,-hw,-hw+w*.1,-hw+w*.1,STLD,1.4)+E.l(hw,-hw,hw-w*.1,-hw+w*.1,STLD,1.4)+E.l(-hw,hw,-hw+w*.1,hw-w*.1,STLD,1.4)+E.l(hw,hw,hw-w*.1,hw-w*.1,STLD,1.4);
+  return h; }
+function stove(w,d,big){ const hw=w/2,hd=d/2; let h=shadow(w,d,3)+E.r(-hw,-hd,w,d,'#4b4f53',{rx:3,s:'#2d3033'});
+  const r=Math.min(w,d)*(big?.34:.3), cy=big?-hd*.12:0;
+  h+=E.c(0,cy,r,'#2d2f31',{s:STL,sw:1.2})+E.c(0,cy,r*.55,'#1f2123',{s:STLD,sw:.8});
+  for(let a=0;a<4;a++){const t=a*Math.PI/2+Math.PI/4; h+=E.l(Math.cos(t)*r*.35,cy+Math.sin(t)*r*.35,Math.cos(t)*(r+3),cy+Math.sin(t)*(r+3),STL,2);}
+  if(big) h+=E.c(0,hd-6,4.5,'#9aa0a5',{s:STLD,sw:.8});
+  return h; }
+const SHAPES = {
+ 't-landlock':{pts:[[.147,0],[.849,0],[.992,.127],[.992,.867],[.849,1],[.147,1],[0,.867],[0,.127]],inner:[[.605,.036],[.849,.036],[.973,.152],[.973,.848],[.849,.97],[.605,.97]],art:LL_ART},
+ 't-plandlock':{pts:[[.147,0],[.849,0],[.992,.127],[.992,.867],[.849,1],[.147,1],[0,.867],[0,.127]],inner:[[.605,.036],[.849,.036],[.973,.152],[.973,.848],[.849,.97],[.605,.97]],art:LL_ART},
+ 'p-hexaevo':{pts:[[.5,0],[1,.256],[.891,.507],[1,.754],[.5,1],[0,.754],[.109,.507],[0,.256]],art:ART_HEXAEVO,poles:[[.109,.507],[.891,.507]],lines:[[[.109,.507],[.891,.507]]]},
+ 'p-hexaevo-iv':{pts:[[.5,0],[1,.256],[.891,.507],[1,.754],[.5,1],[0,.754],[.109,.507],[0,.256]],art:ART_HEXAEVO,poles:[[.109,.507],[.891,.507]],lines:[[[.109,.507],[.891,.507]]]},
+ 't-zeiz':{pts:[[0,.134],[.335,0],[.680,0],[1,.134],[1,.869],[.680,1],[.335,1],[0,.869]],art:ART_ZEIZ},
+ 'o-hexamat':{pts:[[0,.5],[.25,0],[.75,0],[1,.5],[.75,1],[.25,1]]},
+ 't-amenity-in':{pts:[[0,0],[1,0],[1,1],[0,1]],plain:1,flat:1},
+ 't-fal':{pts:[[.494,0],[.92,.18],[1,.493],[.92,.818],[.494,1],[.068,.818],[0,.649],[0,.349],[.068,.18]],inner:[[.12,.2],[.7,.2],[.7,.8],[.12,.8]],art:ART_FAL},
+ 't-alpha':{pts:[[0,.166],[.243,0],[.860,0],[1,.5],[.860,1],[.243,1],[0,.84]],art:ART_ALPHA},
+ 't-amenity':{pts:[[.089,0],[.838,0],[1,.503],[.838,1],[.348,1],[.171,.939],[0,.456]],inner:[[.350,.03],[.839,.03],[.839,.97],[.350,.97]],art:ART_AMENITY},
+ 't-hexaease':{pts:[[0,.495],[.279,.06],[.635,0],[1,.495],[.635,1],[.279,.954]],plain:1,flat:1,lines:[[[0,.495],[1,.495]]],art:[{d:'M0.0000 0.4950Q0.1741 0.3280 0.2790 0.0600Q0.4618 0.0944 0.6350 0.0000Q0.7781 0.3135 1.0000 0.4950Q0.7773 0.6815 0.6350 1.0000Q0.4607 0.9126 0.2790 0.9540Q0.1760 0.6740 0.0000 0.4950Z',k:'out'}]},
+ 't-landbreeze':{pts:[[.008,.065],[.423,0],[.565,.231],[1,.330],[1,.903],[.423,1],[0,.903],[0,.321]],art:ART_LBZ},
+ 't-ext4':{pts:[[.025,.094],[.683,0],[1,.274],[1,.777],[.753,1],[.025,.933],[0,.512]],art:ART_EXT4},
+ 'p-mawe':{pts:[[0,.065],[.810,0],[1,.5],[.810,1],[0,.935],[.167,.5]],poles:[[.810,0],[.810,1],[.167,.5]],plain:1,flat:1,lines:[[[.167,.5],[.810,0]],[[.167,.5],[.810,1]]]},
+ 'p-elfield':{pts:[[.152,0],[.855,0],[1,.5],[.855,1],[.152,1],[0,.5]],plain:1,flat:1,poles:[[0,.5],[1,.5]],lines:[[[0,.5],[1,.5]]],art:[{d:'M0.1520 0.0000Q0.5035 0.0998 0.8550 0.0000Q0.8585 0.2706 1.0000 0.5000Q0.8585 0.7294 0.8550 1.0000Q0.5035 0.9002 0.1520 1.0000Q0.1450 0.7284 0.0000 0.5000Q0.1450 0.2716 0.1520 0.0000Z',k:'out'}]}
+};
+/* ---------- 状態 ---------- */
+const KEY='snowpeak-camp-layout-v1';
+let S = {site:{w:1200,d:1000}, inst:[], qty:{}, dim:{}, wide:{}, saved:[], snap:true, dist:true, grid:true, detail:true, color:true, noInner:{}, uid:1};
+let store = 'local';
+try{ const r=localStorage.getItem(KEY); if(r){ const o=JSON.parse(r); S=Object.assign(S,o); } }catch(e){ store='memory'; }
+const cleanInst=a=>(a||[]).filter(i=>GEAR.some(g=>g.id===i.g));
+S.inst=cleanInst(S.inst);
+let sel=null, tab='maku', hist=[], msg='';
+const ms=new Set(); let multiMode=false, boxMode=false, marq=null;
+const grp=()=>ms.size>1?S.inst.filter(x=>ms.has(x.u)):S.inst.filter(x=>x.u===sel);
+let view={tx:0,ty:0,s:0.5};
+const $=s=>document.querySelector(s), svg=$('#cv');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gear=id=>{const b=GEAR.find(x=>x.id===id); if(!b) return null; const o=S.dim[id];
+  const g=Object.assign({},b,{w:o?o.w:b.w,d:o?o.d:b.d,f:o?'user':b.f,q:(S.qty[id]!=null?S.qty[id]:b.q)});
+  const W=WIDE[id];
+  if(W && S.wide && S.wide[id]){ g.full=true; g.bw=g.w; g.bd=g.d; g.bsh=g.sh; g.w=W.w; g.d=W.d; g.sh='rect'; g.f=W.f; g.wnote=W.note; }
+  return g;};
+const placed=id=>S.inst.filter(i=>i.g===id).length;
+function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ store='memory'; } }
+function snapshot(){ hist.push(JSON.stringify({site:S.site,inst:S.inst})); if(hist.length>60) hist.shift(); }
+function commit(){ persist(); draw(); renderPanel(); }
+
+/* ---------- 幾何 ---------- */
+function localPts(g){
+  const w=g.w,d=g.d;
+  if(!g.full && SHAPES[g.id]) return SHAPES[g.id].pts.map(([u,v])=>[(u-.5)*w,(v-.5)*d]);
+  if(g.sh==='circle'){ const r=w/2,p=[]; for(let i=0;i<28;i++){const a=i/28*Math.PI*2; p.push([Math.cos(a)*r,Math.sin(a)*r]);} return p; }
+  if(g.sh==='hex') return [[-w/2,0],[-w/4,-d/2],[w/4,-d/2],[w/2,0],[w/4,d/2],[-w/4,d/2]];
+  return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
+}
+function worldPts(i){ const g=gear(i.g), a=i.r*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  return localPts(g).map(([x,y])=>[i.x+x*c-y*s, i.y+x*s+y*c]); }
+function segPt(p,a,b){ const dx=b[0]-a[0],dy=b[1]-a[1]; const l=dx*dx+dy*dy; let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0; t=Math.max(0,Math.min(1,t));
+  const q=[a[0]+t*dx,a[1]+t*dy]; return {d:Math.hypot(p[0]-q[0],p[1]-q[1]),q}; }
+function inPoly(p,P){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i],b=P[j];
+  if((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; }
+function segX(a,b,c,d){ const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  return (o(a,b,c)*o(a,b,d)<0)&&(o(c,d,a)*o(c,d,b)<0); }
+function polyDist(A,B){
+  for(let i=0;i<A.length;i++)for(let j=0;j<B.length;j++){ if(segX(A[i],A[(i+1)%A.length],B[j],B[(j+1)%B.length])) return {d:0}; }
+  if(inPoly(A[0],B)||inPoly(B[0],A)) return {d:0};
+  let best={d:1e9};
+  for(const p of A)for(let j=0;j<B.length;j++){ const r=segPt(p,B[j],B[(j+1)%B.length]); if(r.d<best.d) best={d:r.d,p,q:r.q}; }
+  for(const p of B)for(let j=0;j<A.length;j++){ const r=segPt(p,A[j],A[(j+1)%A.length]); if(r.d<best.d) best={d:r.d,p:r.q,q:p}; }
+  return best;
+}
+const fmt=d=>d>=100?(d/100).toFixed(2)+' m':Math.round(d)+' cm';
+
+/* ---------- 屋根の面・縫い目・フレーム線(図を参考にした模式表現) ---------- */
+function plainSVG(g,i,base,SI){
+  const n=base.length; let cx=0,cy=0; for(const p of base){cx+=p[0];cy+=p[1];} cx/=n; cy/=n;
+  const tf=`translate(${i.x} ${i.y}) rotate(${i.r})`;
+  const hi=base.map(p=>[cx+(p[0]-cx)*.68,cy+(p[1]-cy)*.68].map(v=>+v.toFixed(1)).join(',')).join(' ');
+  let h=SI.flat?'':`<polygon transform="${tf}" points="${hi}" fill="#fff" fill-opacity=".16" stroke="none" style="pointer-events:none"/>`;
+  const bw=g.w,bd=g.d;
+  for(const [a,b,c,d] of (SI.seams||[])) h+=`<line transform="${tf}" x1="${((a-.5)*bw).toFixed(1)}" y1="${((b-.5)*bd).toFixed(1)}" x2="${((c-.5)*bw).toFixed(1)}" y2="${((d-.5)*bd).toFixed(1)}" stroke="rgba(0,0,0,.38)" stroke-width="1" vector-effect="non-scaling-stroke" style="pointer-events:none"/>`;
+  return h;
+}
+function roofSVG(g,i,base,SI){
+  const n=base.length; let cx=0,cy=0; for(const p of base){cx+=p[0];cy+=p[1];} cx/=n; cy/=n;
+  const tent=g.c==='tent', k=tent?0.6:0.74, amp=tent?1:0.55;
+  const top=base.map(p=>[cx+(p[0]-cx)*k, cy+(p[1]-cy)*k]);
+  const a=i.r*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a), tf=`translate(${i.x} ${i.y}) rotate(${i.r})`;
+  let h='';
+  for(let j=0;j<n;j++){ const A=base[j],B=base[(j+1)%n],B2=top[(j+1)%n],A2=top[j];
+    let dx=B[0]-A[0],dy=B[1]-A[1]; const l=Math.hypot(dx,dy)||1; let nx=dy/l,ny=-dx/l;
+    const wx=nx*ca-ny*sa, wy=nx*sa+ny*ca; const sh=wx*-.6+wy*-.8;
+    const col=sh>0?`rgba(255,255,255,${(.26*sh*amp).toFixed(3)})`:`rgba(0,0,0,${(-.24*sh*amp).toFixed(3)})`;
+    h+=`<polygon transform="${tf}" points="${[A,B,B2,A2].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${col}" stroke="rgba(0,0,0,.30)" stroke-width=".8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; }
+  h+=`<polygon transform="${tf}" points="${top.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="rgba(255,255,255,.12)" stroke="rgba(0,0,0,.30)" stroke-width=".8" vector-effect="non-scaling-stroke"/>`;
+  if(false){ /* 汎用: 棟と2〜3本のアーチ */
+    const xs=top.map(p=>p[0]),ys=top.map(p=>p[1]); const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const long=(x1-x0)>=(y1-y0); const L=[];
+    if(long){ L.push([[x0,cy],[x1,cy]]); for(const t of [.25,.5,.75]){ const x=x0+(x1-x0)*t; L.push([[x,y0-(y1-y0)*.12],[x,y1+(y1-y0)*.12]]); } }
+    else { L.push([[cx,y0],[cx,y1]]); for(const t of [.25,.5,.75]){ const y=y0+(y1-y0)*t; L.push([[x0-(x1-x0)*.12,y],[x1+(x1-x0)*.12,y]]); } }
+    for(const q of L) h+=`<polyline transform="${tf}" points="${q.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#3a3a3a" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`; }
+  return h;
+}
+const hasInner=id=>{const q=SHAPES[id]; return !!(q&&(q.inner||(q.art&&q.art.some(a=>a.k==='in'||a.k==='pad'))));};
+/* ---------- 描画 ---------- */
+function polyOverlap(A,B){
+  const inside=(pt,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c;}return c;};
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const seg=(p1,p2,p3,p4)=>cross(p1,p2,p3)*cross(p1,p2,p4)<0&&cross(p3,p4,p1)*cross(p3,p4,p2)<0;
+  for(let i=0;i<A.length;i++)for(let j=0;j<B.length;j++) if(seg(A[i],A[(i+1)%A.length],B[j],B[(j+1)%B.length])) return true;
+  return inside(A[0],B)||inside(B[0],A);
+}
+function draw(){
+  for(const u of [...ms]) if(!S.inst.some(x=>x.u===u)) ms.delete(u);
+  if(ms.size<2 && !multiMode) ms.clear();
+  const R=svg.getBoundingClientRect(); const s=view.s;
+  let h='';
+  const {w,d}=S.site;
+  h+=`<g transform="translate(${view.tx} ${view.ty}) scale(${s})">`;
+  h+=`<defs><pattern id="grass" patternUnits="userSpaceOnUse" width="200" height="200"><rect width="100" height="200" fill="#8fc46a"/><rect x="100" width="100" height="200" fill="#86bc61"/>`+
+     `<g stroke="#5f9a45" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8">`+
+     [[20,30],[70,80],[140,40],[170,110],[40,150],[110,170],[150,190],[85,20],[190,60],[10,100],[120,120],[60,190]].map(([x,y])=>`<path d="M${x-4} ${y+5}l4-9M${x} ${y+5}v-11M${x+4} ${y+5}l-4-9"/>`).join('')+
+     `</g></pattern></defs>`;
+  h+=`<rect x="0" y="0" width="${w}" height="${d}" fill="${S.grass!==false?'url(#grass)':'var(--site)'}" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  if(S.grid){ let p=''; for(let x=100;x<w;x+=100) p+=`M${x} 0V${d}`; for(let y=100;y<d;y+=100) p+=`M0 ${y}H${w}`;
+    h+=`<path d="${p}" stroke="${S.grass!==false?'rgba(255,255,255,.35)':'var(--grid)'}" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"/>`; }
+  const LAY=g=>g.c==='tarp'?0:(g.c==='tent'?1:2); /* 重なり順: 下=タープ → テント → その他ギア(最上位) */
+  const gearOv=new Set(); { const isG=q=>q&&q.c!=='tent'&&q.c!=='tarp'; const all=S.inst.filter(x=>gear(x.g)).map(x=>({u:x.u,g:isG(gear(x.g)),p:worldPts(x)})); for(const A of all){ if(!A.g) continue; for(const B of all){ if(B.u!==A.u && polyOverlap(A.p,B.p)){ gearOv.add(A.u); break; } } } }
+  const order=S.inst.filter(x=>gear(x.g)).sort((a,b)=>{const ga=gear(a.g),gb=gear(b.g);return (LAY(ga)-LAY(gb))||(gb.w*gb.d-ga.w*ga.d);});
+  for(const i of order){
+    const g=gear(i.g); if(!g) continue;
+    const pts=localPts(g).map(p=>p.join(',')).join(' ');
+    const wp=worldPts(i); const out=wp.some(p=>p[0]<0||p[1]<0||p[0]>w||p[1]>d);
+    const isSel=sel===i.u||(ms.size>1&&ms.has(i.u));
+    const stroke=isSel?'#1d6fe0':(out?'var(--warn)':'rgba(0,0,0,.45)');
+    const sw=isSel?3:(out?2.5:1.2);
+    const dash=(g.f==='est'||g.full)?'stroke-dasharray="6 4"':'';
+    const op=g.full?0.28:(g.c==='tarp'?1:((g.c==='tent'||g.id==='o-sheet'||g.id==='o-hexamat')?(S.color!==false?0.8:0.62):0.92));
+    h+=`<g data-uid="${i.u}" style="cursor:move">`;
+    const trans=(g.c==='tent'||gearOv.has(i.u)); if(trans) h+=`<g opacity="${g.c==='tent'?0.82:0.6}">`;
+    const SI=SHAPES[g.id];
+    const A2=(ART2[g.id]&&S.detail!==false&&!g.full)?ART2[g.id]:null;
+    const OA=(SI&&SI.art&&S.detail!==false)?SI.art.find(a=>a.k==='out'):null;
+    const outP=(fo,st,sw2,dsh)=>{ const bw=g.full?g.bw:g.w, bd=g.full?g.bd:g.d;
+      return `<path transform="translate(${i.x} ${i.y}) rotate(${i.r}) translate(${(-bw/2).toFixed(1)} ${(-bd/2).toFixed(1)}) scale(${bw} ${bd})" d="${OA.d}" fill="${fillOf(g)}" fill-opacity="${fo}" stroke="${st}" stroke-width="${sw2}" stroke-linejoin="round" ${dsh} vector-effect="non-scaling-stroke"/>`; };
+    if(A2){ h+=`<polygon transform="translate(${i.x} ${i.y}) rotate(${i.r})" points="${pts}" fill="#000" fill-opacity="0" stroke="${(isSel||out||g.f==='est')?stroke:'none'}" stroke-width="${sw}" ${dash} vector-effect="non-scaling-stroke"/>`;
+      h+=`<g transform="translate(${i.x} ${i.y}) rotate(${i.r})" style="pointer-events:none">${A2(g.w,g.d)}</g>`; }
+    else if(OA && !g.full) h+=outP(op,stroke,Math.max(sw,1.4),dash);
+    else if(g.full && WIDE[g.id] && WIDE[g.id].pegs) h+=`<polygon transform="translate(${i.x} ${i.y}) rotate(${i.r})" points="${pts}" fill="#000" fill-opacity="0" stroke="${isSel?stroke:'none'}" stroke-width="${sw}" ${dash} vector-effect="non-scaling-stroke"/>`;
+    else h+=`<polygon transform="translate(${i.x} ${i.y}) rotate(${i.r})" points="${pts}" fill="${fillOf(g)}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" ${dash} vector-effect="non-scaling-stroke"/>`;
+    const WG=WIDE[g.id]; const bdx=(g.full&&WG&&WG.bdx)||0;
+    if(bdx) h+=`<g transform="translate(${i.x} ${i.y}) rotate(${i.r}) translate(${bdx} 0) rotate(${-i.r}) translate(${-i.x} ${-i.y})">`;
+    if(g.full){ if(OA) h+=outP(0.62,'rgba(0,0,0,.6)',1.4,'');
+      else { const bp=localPts({id:g.id,w:g.bw,d:g.bd,sh:g.bsh}).map(p=>p.join(',')).join(' ');
+      h+=`<polygon transform="translate(${i.x} ${i.y}) rotate(${i.r})" points="${bp}" fill="${fillOf(g)}" fill-opacity="0.62" stroke="rgba(0,0,0,.45)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`; } }
+    if((g.c==='tent'||g.c==='tarp') && S.detail!==false && !(SI&&SI.art)){ const base=g.full?localPts({id:g.id,w:g.bw,d:g.bd,sh:g.bsh}):localPts(g); h+=(SI&&SI.plain)?plainSVG(g,i,base,SI):roofSVG(g,i,base,SI); }
+    if(SI && S.detail!==false){
+      const bw=g.full?g.bw:g.w, bd=g.full?g.bd:g.d; const mp=a=>a.map(([u,v])=>[+((u-.5)*bw).toFixed(1),+((v-.5)*bd).toFixed(1)]);
+      const tf=`translate(${i.x} ${i.y}) rotate(${i.r})`;
+      const noIn=S.noInner&&S.noInner[g.id];
+      if(SI.inner && !noIn) h+=`<polygon transform="${tf}" points="${mp(SI.inner).map(p=>p.join(',')).join(' ')}" fill="rgba(70,120,185,.16)" stroke="rgba(30,60,110,.6)" stroke-width="1" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
+      if(SI.art){ const tr=`${tf} translate(${(-bw/2).toFixed(1)} ${(-bd/2).toFixed(1)}) scale(${bw} ${bd})`;
+        for(const A of SI.art){ const t2=tr+(A.m?' translate(0 1) scale(1 -1)':'');
+          if(A.k==='out') continue;
+          if(noIn && (A.k==='in'||A.k==='pad')) continue;
+          const st=A.k==='win'?'fill="rgba(255,255,255,.30)" stroke="rgba(30,30,30,.75)"':(A.k==='in'?'fill="rgba(60,60,60,.26)" stroke="rgba(30,30,30,.6)"':(A.k==='pad'?'fill="rgba(255,255,255,.38)" stroke="rgba(30,30,30,.55)"':'fill="none" stroke="rgba(30,30,30,.75)"'));
+          h+=`<path transform="${t2}" d="${A.d}" ${st} stroke-width="${A.k==='out'?1.4:1.1}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; } }
+      if(SI.lines) for(const L of SI.lines) h+=`<polyline transform="${tf}" points="${mp(L).map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2b2b2b" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+      if(SI.poles) for(const p of mp(SI.poles)) h+=`<circle transform="${tf}" cx="${p[0]}" cy="${p[1]}" r="6" fill="#222"/>`;
+    }
+    if(bdx) h+=`</g>`;
+    if(g.full && WG && WG.pegs && S.detail!==false){ const tf2=`translate(${i.x} ${i.y}) rotate(${i.r})`;
+      const bpts=(SHAPES[g.id]&&SHAPES[g.id].pts)||[];
+      for(const [u,v,vi] of WG.pegs){ const px=((u-.5)*g.w).toFixed(1), py=((v-.5)*g.d).toFixed(1); const bv=Array.isArray(vi)?vi:bpts[vi];
+        if(bv) h+=`<line transform="${tf2}" x1="${((bv[0]-.5)*g.bw+bdx).toFixed(1)}" y1="${((bv[1]-.5)*g.bd).toFixed(1)}" x2="${px}" y2="${py}" stroke="#3a2f26" stroke-width="1.3" vector-effect="non-scaling-stroke" style="pointer-events:none"/>`;
+        h+=`<circle transform="${tf2}" cx="${px}" cy="${py}" r="7" fill="#222" style="pointer-events:none"/>`; } }
+    if(trans) h+=`</g>`;
+    const fs=Math.max(5,Math.min(16,Math.min(g.w,g.d)/4.2));
+    h+=`<text x="${i.x}" y="${i.y}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#1b2420" style="pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.7);stroke-width:${fs/6}px">${esc(g.s)}${g.f==='est'?'?':''}</text>`;
+    h+=`</g>`;
+  }
+  /* 距離表示 */
+  const si=S.inst.find(x=>x.u===sel);
+  if(S.dist && si){
+    const A=worldPts(si); const fs=12/s;
+    const near=S.inst.filter(o=>o.u!==si.u).map(o=>({o,r:polyDist(A,worldPts(o))})).sort((a,b)=>a.r.d-b.r.d).slice(0,4);
+    for(const n of near){ const r=n.r; if(r.d===0){ continue; }
+      const mx=(r.p[0]+r.q[0])/2,my=(r.p[1]+r.q[1])/2;
+      h+=`<line x1="${r.p[0]}" y1="${r.p[1]}" x2="${r.q[0]}" y2="${r.q[1]}" stroke="#1d6fe0" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" style="pointer-events:none"/>`;
+      h+=`<text x="${mx}" y="${my}" font-size="${fs}" text-anchor="middle" fill="#1d6fe0" style="paint-order:stroke;stroke:var(--site);stroke-width:${fs/4}px;pointer-events:none">${fmt(r.d)}</text>`; }
+    const xs=A.map(p=>p[0]),ys=A.map(p=>p[1]); const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const cx=si.x,cy=si.y;
+    const E=[[minX,cy,0,cy,minX],[maxX,cy,w,cy,w-maxX],[cx,minY,cx,0,minY],[cx,maxY,cx,d,d-maxY]];
+    for(const e of E){ const bad=e[4]<0; const col=bad?'#c0392b':'#7a8a80';
+      h+=`<line x1="${e[0]}" y1="${e[1]}" x2="${e[2]}" y2="${e[3]}" stroke="${col}" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" style="pointer-events:none"/>`;
+      h+=`<text x="${(e[0]+e[2])/2}" y="${(e[1]+e[3])/2}" font-size="${fs}" text-anchor="middle" fill="${col}" style="paint-order:stroke;stroke:var(--site);stroke-width:${fs/4}px;pointer-events:none">${fmt(e[4])}</text>`; }
+  }
+  h+=`</g>`;
+  /* 区画寸法ラベル・スケール */
+  const bl=100*s;
+  h+=`<g style="pointer-events:none"><text x="${view.tx+w*s/2}" y="${Math.max(14,view.ty-6)}" font-size="12" text-anchor="middle" fill="var(--sub)">区画 ${(w/100).toFixed(1)} m × ${(d/100).toFixed(1)} m</text>`;
+  h+=`<line x1="14" y1="${R.height-22}" x2="${14+bl}" y2="${R.height-22}" stroke="var(--ink)" stroke-width="2"/><text x="14" y="${R.height-28}" font-size="11" fill="var(--ink)">1 m</text></g>`;
+  if(marq){ const x=Math.min(marq.x0,marq.x1),y=Math.min(marq.y0,marq.y1),w2=Math.abs(marq.x1-marq.x0),h2=Math.abs(marq.y1-marq.y0); h+=`<rect x="${x}" y="${y}" width="${w2}" height="${h2}" fill="rgba(29,111,224,.12)" stroke="#1d6fe0" stroke-width="1.5" stroke-dasharray="5 4" style="pointer-events:none"/>`; }
+  svg.innerHTML=h;
+  const bm=$('#bmulti'),bb=$('#bbox'); if(bm) bm.classList.toggle('on',multiMode); if(bb) bb.classList.toggle('on',boxMode);
+}
+function fit(){
+  const R=svg.getBoundingClientRect(); if(!R.width) return;
+  const pad=46; view.s=Math.min((R.width-pad)/S.site.w,(R.height-pad-40)/S.site.d);
+  view.tx=(R.width-S.site.w*view.s)/2; view.ty=(R.height-S.site.d*view.s)/2+14; draw();
+}
+
+/* ---------- 操作(ポインタ) ---------- */
+const ptrs=new Map(); let mode=null, drag=null, pan=null, pinch=null, moved=false;
+const toWorld=(cx,cy)=>{const R=svg.getBoundingClientRect(); return [(cx-R.left-view.tx)/view.s,(cy-R.top-view.ty)/view.s];};
+svg.addEventListener('pointerdown',e=>{
+  svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:view.s}; mode='pinch'; return; }
+  const gEl=e.target.closest('[data-uid]');
+  const R0=svg.getBoundingClientRect();
+  if(gEl){ const u=+gEl.dataset.uid; const it=S.inst.find(x=>x.u===u); const [wx,wy]=toWorld(e.clientX,e.clientY);
+    let tapOff=null;
+    if(multiMode){ if(!ms.size && sel!=null) ms.add(sel); if(ms.has(u)){ tapOff=u; sel=u; } else { ms.add(u); sel=u; }
+      setMsg(ms.size>1?`${ms.size}個を選択中(ドラッグでまとめて移動)`:''); }
+    else if(!(ms.size>1&&ms.has(u))){ ms.clear(); sel=u; } else { sel=u; }
+    if(sel==null||!(ms.size>1?ms.has(u):sel===u)){ draw(); renderPanel(); return; }
+    const orig={}; for(const x of grp()) orig[x.u]={x:x.x,y:x.y};
+    drag={u,ox:it.x-wx,oy:it.y-wy,wx0:wx,wy0:wy,orig,group:ms.size>1,tapOff}; mode='drag'; moved=false; draw(); }
+  else if(boxMode){ ms.clear(); sel=null; mode='box'; marq={x0:e.clientX-R0.left,y0:e.clientY-R0.top,x1:e.clientX-R0.left,y1:e.clientY-R0.top}; draw(); renderPanel(); }
+  else { if(!multiMode){ sel=null; ms.clear(); } mode='pan'; pan={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty}; draw(); renderPanel(); }
+});
+svg.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(mode==='pinch' && ptrs.size>=2){ const [a,b]=[...ptrs.values()]; const nd=Math.hypot(a.x-b.x,a.y-b.y);
+    const R=svg.getBoundingClientRect(); const mx=(a.x+b.x)/2-R.left,my=(a.y+b.y)/2-R.top;
+    const ns=Math.max(0.05,Math.min(6,pinch.s*nd/pinch.d)); const wx=(mx-view.tx)/view.s,wy=(my-view.ty)/view.s;
+    view.s=ns; view.tx=mx-wx*ns; view.ty=my-wy*ns; draw(); return; }
+  if(mode==='drag'){ const it=S.inst.find(x=>x.u===drag.u); const [wx,wy]=toWorld(e.clientX,e.clientY);
+    if(!moved){ snapshot(); moved=true; }
+    if(drag.group){ let dx=wx-drag.wx0, dy=wy-drag.wy0; if(S.snap){ dx=Math.round(dx/5)*5; dy=Math.round(dy/5)*5; }
+      for(const x of S.inst){ const o=drag.orig[x.u]; if(o){ x.x=o.x+dx; x.y=o.y+dy; } } draw(); }
+    else { let nx=wx+drag.ox, ny=wy+drag.oy; if(S.snap){ nx=Math.round(nx/5)*5; ny=Math.round(ny/5)*5; }
+    it.x=nx; it.y=ny; draw(); } }
+  else if(mode==='box'){ const R1=svg.getBoundingClientRect(); marq.x1=e.clientX-R1.left; marq.y1=e.clientY-R1.top; draw(); }
+  else if(mode==='pan'){ view.tx=pan.tx+(e.clientX-pan.x); view.ty=pan.ty+(e.clientY-pan.y); draw(); }
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);
+  if(mode==='drag' && !moved && drag && drag.tapOff!=null){ ms.delete(drag.tapOff); sel=ms.size?[...ms].pop():null; setMsg(ms.size>1?`${ms.size}個を選択中`:''); draw(); }
+  if(mode==='drag'){ persist(); renderPanel(); }
+  if(mode==='box' && marq){ const x0=Math.min(marq.x0,marq.x1),x1=Math.max(marq.x0,marq.x1),y0=Math.min(marq.y0,marq.y1),y1=Math.max(marq.y0,marq.y1);
+    const wx0=(x0-view.tx)/view.s,wx1=(x1-view.tx)/view.s,wy0=(y0-view.ty)/view.s,wy1=(y1-view.ty)/view.s;
+    ms.clear(); for(const it of S.inst){ if(it.x>=wx0&&it.x<=wx1&&it.y>=wy0&&it.y<=wy1) ms.add(it.u); }
+    sel=ms.size?[...ms][ms.size-1]:null; marq=null; setMsg(ms.size>1?`${ms.size}個を選択中(ドラッグでまとめて移動)`:(ms.size===1?'':'範囲内にギアがありません')); draw(); renderPanel(); }
+  if(ptrs.size===0){ mode=null; drag=null; pan=null; pinch=null; } else if(ptrs.size===1 && mode==='pinch'){ mode=null; }
+}
+svg.addEventListener('pointerup',endPtr); svg.addEventListener('pointercancel',endPtr);
+svg.addEventListener('wheel',e=>{ e.preventDefault(); const R=svg.getBoundingClientRect(); const mx=e.clientX-R.left,my=e.clientY-R.top;
+  const ns=Math.max(0.05,Math.min(6,view.s*(e.deltaY<0?1.12:1/1.12))); const wx=(mx-view.tx)/view.s,wy=(my-view.ty)/view.s;
+  view.s=ns; view.tx=mx-wx*ns; view.ty=my-wy*ns; draw(); },{passive:false});
+new ResizeObserver(()=>{ if(!view._init){ view._init=1; fit(); } else draw(); }).observe(svg);
+
+/* ---------- 編集アクション ---------- */
+function addInst(gid){
+  snapshot(); const n=S.inst.length;
+  const u=S.uid++; S.inst.push({u,g:gid,x:Math.round(S.site.w/2+(n%6)*25),y:Math.round(S.site.d/2+(n%6)*25),r:0}); sel=u; commit();
+}
+function act(a){
+  const it=S.inst.find(x=>x.u===sel);
+  if(a==='multi'){ multiMode=!multiMode; if(multiMode){ boxMode=false; if(sel!=null) ms.add(sel); setMsg('複数選択ON: ギアをタップして追加/解除'); } else { setMsg(ms.size>1?`${ms.size}個を選択中`:''); if(ms.size<2) ms.clear(); } draw(); return; }
+  if(a==='box'){ boxMode=!boxMode; if(boxMode){ multiMode=false; setMsg('範囲選択ON: 空きをドラッグして囲む(画面移動は一時停止)'); } else setMsg(''); draw(); return; }
+  if(a==='undo'){ const h=hist.pop(); if(h){ const o=JSON.parse(h); S.site=o.site; S.inst=o.inst; if(!S.inst.find(x=>x.u===sel)) sel=null; commit(); } return; }
+  if(a==='fit'){ fit(); return; }
+  if(a==='delall'){ ms.clear(); if(!S.inst.length){ setMsg('配置中のギアはありません'); return; } snapshot(); S.inst=[]; sel=null; commit(); setMsg('すべて外しました(「戻す」で元に戻せます)'); return; }
+  if(ms.size>1){
+    if(a==='del'){ snapshot(); const n=ms.size; S.inst=S.inst.filter(x=>!ms.has(x.u)); ms.clear(); sel=null; commit(); setMsg(`${n}個を外しました(「戻す」で元に戻せます)`); return; }
+    if(a==='dup'){ snapshot(); const add=[]; const ids=[]; for(const x of grp()){ const g=gear(x.g); if(placed(g.id)+add.filter(y=>y.g===g.id).length>=g.q){ S.qty[g.id]=Math.max(S.qty[g.id]||g.q,placed(g.id)+add.filter(y=>y.g===g.id).length+1); } const u=S.uid++; add.push({u,g:x.g,x:x.x+30,y:x.y+30,r:x.r}); ids.push(u); } S.inst.push(...add); ms.clear(); ids.forEach(u=>ms.add(u)); sel=ids[ids.length-1]; commit(); setMsg(`${ids.length}個を複製しました`); return; }
+    setMsg('回転は1つだけ選んだ状態で使ってください'); return;
+  }
+  if(!it) { setMsg('先にギアを選んでください'); return; }
+  if(a==='rotL'||a==='rotR'||a==='rot90'){ snapshot(); it.r=((it.r+(a==='rotL'?-15:a==='rotR'?15:90))%360+360)%360; commit(); }
+  if(a==='del'){ snapshot(); S.inst=S.inst.filter(x=>x.u!==it.u); sel=null; commit(); }
+  if(a==='dup'){ const g=gear(it.g); if(placed(g.id)>=g.q){ S.qty[g.id]=g.q+1; } snapshot();
+    const u=S.uid++; S.inst.push({u,g:g.id,x:it.x+30,y:it.y+30,r:it.r}); sel=u; commit(); }
+}
+$('#bar').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) act(b.dataset.act);});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test((e.target||{}).tagName)) return;
+  const it=S.inst.find(x=>x.u===sel);
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); act('undo'); return; }
+  if(!it) return; const st=e.shiftKey?10:1;
+  const mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+  if(mv){ e.preventDefault(); snapshot(); it.x+=mv[0]; it.y+=mv[1]; persist(); draw(); }
+  else if(e.key==='r'||e.key==='R') act('rotR');
+  else if(e.key==='Delete'||e.key==='Backspace') act('del');
+});
+
+/* ---------- パネル ---------- */
+function setMsg(m){ msg=m; const el=$('#msg'); if(el) el.textContent=m; }
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; tab=b.dataset.tab; renderPanel();});
+function renderPanel(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const B=$('#body'); let h='';
+  if(tab==='gear'||tab==='maku'){
+    h+=`<p class="note">「配置」を押すと区画の中央に置かれます。ドラッグで移動、ボタンで回転できます。点線の縁取りと「?」は寸法が未確認(目安値)のギアです。</p>`;
+    for(const c of Object.keys(CAT).filter(c=>(c==='tent'||c==='tarp')===(tab==='maku'))){
+      h+=`<h3>${CAT[c]}</h3>`;
+      for(const b of GEAR.filter(x=>x.c===c)){ const g=gear(b.id), p=placed(b.id);
+        h+=`<div class="row"><div class="nm"><b>${esc(g.n)}</b><span class="badge ${g.f}">${FLAG[g.f]}</span><div class="meta">${+g.w.toFixed(1)}×${+g.d.toFixed(1)} cm${g.h?` / 高さ ${+g.h.toFixed(1)} cm`:''} ・ 配置 ${p}/${g.q}</div></div>
+          <div class="acts">${(hasInner(b.id)||WIDE[b.id])?`<div class="ctl">${hasInner(b.id)?`<button data-inner="${b.id}" class="${S.noInner&&S.noInner[b.id]?'':'on'}" title="インナー(寝室)の表示">インナー${S.noInner&&S.noInner[b.id]?'なし':'あり'}</button>`:''}${WIDE[b.id]?`<button data-rope="${b.id}" class="${g.full?'on':''}" title="ペグ・ロープまで含めた範囲">ロープ${g.full?'あり':'なし'}</button>`:''}</div>`:''}<button class="primary" data-add="${g.id}">配置</button></div></div>`; }
+    }
+  }
+  if(tab==='site'){
+    h+=`<h3>区画サイズ</h3>
+    <label class="f"><span>横 (m)</span><input type="number" id="sw" step="0.1" min="1" value="${S.site.w/100}"></label>
+    <label class="f"><span>縦 (m)</span><input type="number" id="sd" step="0.1" min="1" value="${S.site.d/100}"></label>
+    <div class="chips">${[[8,8],[10,10],[12,10],[15,12]].map(a=>`<button data-site="${a[0]},${a[1]}">${a[0]}×${a[1]} m</button>`).join('')}</div>
+    <p class="note">区画の外にはみ出したギアは赤い縁取りになります。</p>
+    <h3>タープ・ヘキサの範囲</h3>
+    <div class="chips"><button data-wideall="0">すべて本体だけ</button><button data-wideall="1">すべてロープ・ペグ込み</button></div>
+    <p class="note">ロープ・ペグ込みの範囲を登録しているのは、ヘキサイーズ1、メーヴェL、ヘキサエヴォ(2種)です。ギアごとの切り替えは「選択中」タブでできます。ヘキサエヴォの範囲は未確認の値です。</p>
+    <h3>表示</h3>
+    <label class="f"><span>距離表示</span><input type="checkbox" id="cd" ${S.dist?'checked':''} style="width:auto"> 選んだギアから近い4つと区画の四辺までの距離</label>
+    <label class="f"><span>5cm吸着</span><input type="checkbox" id="cs" ${S.snap?'checked':''} style="width:auto"> ドラッグ時に5cm単位へそろえる</label>
+    <label class="f"><span>1mグリッド</span><input type="checkbox" id="cg" ${S.grid?'checked':''} style="width:auto"></label>
+    <label class="f"><span>詳細表示</span><input type="checkbox" id="cdt" ${S.detail!==false?'checked':''} style="width:auto"> 屋根の面と縫い目・インナー(青の点線)・ペグ位置(黒点)・家具や小物の俯瞰イラスト</label>
+    <label class="f"><span>色付け</span><input type="checkbox" id="ccl" ${S.color!==false?'checked':''} style="width:auto"> ギアごとに色を付ける(見分けやすさ重視のイメージ色。ブラウン/アイボリーは品名から)</label>
+    <label class="f"><span>芝の絵</span><input type="checkbox" id="cgr" ${S.grass!==false?'checked':''} style="width:auto"> 区画を芝の模様にする</label>
+    <p class="note">テント・タープの外形は、公式の取扱説明書の図から読み取った概形です。寸法は公式の値に合わせ、形だけ図に近づけています。ランドロックは取扱説明書の図をそのまま使っています。ほかの屋根の面分けと縫い目は、図を参考にした模式的な表現で、実物とは一致しない場合があります。</p>
+    <h3>操作のヒント</h3>
+    <p class="note">PC: ドラッグで移動、ホイールで拡大縮小、矢印キーで1cm(Shiftで10cm)移動、Rで15°回転。<br>スマホ: 1本指でドラッグ、2本指で拡大縮小、空き地をドラッグで画面移動。<br>距離は、ギアの縁から縁までの最短距離です。重なっているときは表示しません。</p>`;
+  }
+  if(tab==='sel'){
+    const it=S.inst.find(x=>x.u===sel);
+    if(!it) h+=`<p class="note">キャンバスのギアをタップ/クリックすると、ここで寸法や位置を調べたり直したりできます。</p>`;
+    else { const g=gear(it.g);
+      h+=`<h3>${esc(g.n)}<span class="badge ${g.f}">${FLAG[g.f]}</span></h3><p class="note">${esc(g.note)}</p>`;
+      if(WIDE[g.id]) h+=`<h3>範囲の表示</h3><div class="chips"><button data-wide="${g.id}:0" class="${g.full?'':'primary'}">本体だけ</button><button data-wide="${g.id}:1" class="${g.full?'primary':''}">ロープ・ペグ込み</button></div><p class="note">${esc(WIDE[g.id].note)}。ロープ・ペグ込みでは、外側の点線が設営範囲、内側が本体です。距離の計算と区画からのはみ出し判定は、表示している範囲で行います。</p>`;
+      h+=`
+      <h3>位置・向き(区画の左上が0,0・中心座標)</h3>
+      <label class="f"><span>X (cm)</span><input type="number" id="ix" value="${Math.round(it.x)}"></label>
+      <label class="f"><span>Y (cm)</span><input type="number" id="iy" value="${Math.round(it.y)}"></label>
+      <label class="f"><span>回転 (°)</span><input type="number" id="ir" value="${Math.round(it.r)}"></label>
+      <h3>寸法を直す(同じギア全部に反映)</h3>
+      <label class="f"><span>幅 (cm)</span><input type="number" id="gw" step="0.1" value="${+(g.full?g.bw:g.w).toFixed(1)}"></label>
+      <label class="f"><span>奥行 (cm)</span><input type="number" id="gd" step="0.1" value="${+(g.full?g.bd:g.d).toFixed(1)}"></label>
+      <div class="chips"><button class="primary" id="gsave">寸法を反映</button>${S.dim[g.id]?'<button id="greset">元の値に戻す</button>':''}</div>
+      <p class="note">実測や取扱説明書で確認した値を入れると「手入力」と表示されます。</p>`;
+      const A=worldPts(it); const near=S.inst.filter(o=>o.u!==it.u).map(o=>({o,d:polyDist(A,worldPts(o)).d})).sort((a,b)=>a.d-b.d).slice(0,6);
+      if(near.length){ h+=`<h3>近いギア</h3>`+near.map(n=>`<div class="row"><div class="nm">${esc(gear(n.o.g).n)}</div><div class="meta">${n.d===0?'接触・重なり':fmt(n.d)}</div></div>`).join(''); }
+    }
+  }
+  if(tab==='save'){
+    h+=`<h3>いまのレイアウトを保存</h3>
+    <label class="f"><span>名前</span><input type="text" id="sn" placeholder="例: 春キャンプ 12×10"></label>
+    <div class="chips"><button class="primary" id="ssave">保存</button></div>
+    <div class="msg" id="msg">${esc(msg)}</div>
+    <h3>保存したレイアウト</h3>`;
+    if(!S.saved.length) h+=`<p class="note">まだありません。</p>`;
+    for(const s of S.saved){ h+=`<div class="row"><div class="nm"><b>${esc(s.name)}</b><div class="meta">${new Date(s.ts).toLocaleDateString('ja-JP')} ・ ${(s.site.w/100).toFixed(1)}×${(s.site.d/100).toFixed(1)} m ・ ${s.inst.length}点</div></div>
+      <button data-load="${esc(s.name)}">読込</button><button class="danger" data-del="${esc(s.name)}">削除</button></div>`; }
+    h+=`<p class="note">保存先: ${store==='local'?'このブラウザ内(端末ごと)':'この画面の中だけ(閉じると消えます)'}。別の端末へ移す・バックアップするときは、下の「書き出し」の文字をコピーして、移した先の「読み込み」に貼り付けてください。</p>
+    <h3>書き出し(コピー用)</h3><textarea id="ex" readonly></textarea>
+    <div class="chips"><button id="exbtn">書き出しを更新してコピー</button></div>
+    <h3>読み込み</h3><textarea id="im" placeholder="書き出した文字を貼り付け"></textarea>
+    <div class="chips"><button id="imbtn">読み込む(いまの配置は置き換わります)</button></div>`;
+  }
+  B.innerHTML=h;
+}
+$('#body').addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.add){ addInst(t.dataset.add); return; }
+  if(t.dataset.site){ const [w,d]=t.dataset.site.split(',').map(Number); S.site={w:w*100,d:d*100}; persist(); fit(); renderPanel(); return; }
+  if(t.dataset.inner){ S.noInner=S.noInner||{}; S.noInner[t.dataset.inner]=!S.noInner[t.dataset.inner]; persist(); draw(); renderPanel(); return; }
+  if(t.dataset.rope){ const id=t.dataset.rope; snapshot(); S.wide=S.wide||{}; S.wide[id]=!S.wide[id]; commit(); return; }
+  if(t.dataset.wide){ const [id,v]=t.dataset.wide.split(':'); snapshot(); S.wide=S.wide||{}; S.wide[id]=(v==='1'); commit(); return; }
+  if(t.dataset.wideall!=null && t.dataset.wideall!==''){ snapshot(); S.wide={}; if(t.dataset.wideall==='1'){ for(const k of Object.keys(WIDE)) S.wide[k]=true; } commit(); return; }
+  if(t.id==='gsave'){ const it=S.inst.find(x=>x.u===sel); const w=parseFloat($('#gw').value),d=parseFloat($('#gd').value);
+    if(it&&w>0&&d>0){ S.dim[it.g]={w,d}; commit(); } return; }
+  if(t.id==='greset'){ const it=S.inst.find(x=>x.u===sel); if(it){ delete S.dim[it.g]; commit(); } return; }
+  if(t.id==='ssave'){ const name=($('#sn').value||'').trim(); if(!name){ setMsg('名前を入れてください'); return; }
+    const rec={name,ts:Date.now(),site:S.site,inst:JSON.parse(JSON.stringify(S.inst)),dim:S.dim,qty:S.qty,wide:S.wide,noInner:S.noInner};
+    const i=S.saved.findIndex(x=>x.name===name); const over=i>=0; if(over) S.saved[i]=rec; else S.saved.unshift(rec);
+    persist(); renderPanel(); setMsg(over?`「${name}」を上書き保存しました`:`「${name}」を保存しました`); return; }
+  if(t.dataset.load!=null && t.dataset.load!==''){ const r=S.saved.find(x=>x.name===t.dataset.load); if(r){ snapshot(); S.site=r.site; S.inst=cleanInst(JSON.parse(JSON.stringify(r.inst))); if(r.dim) S.dim=r.dim; if(r.qty) S.qty=r.qty; S.wide=r.wide||{}; S.noInner=r.noInner||{};
+      S.uid=Math.max(S.uid,...S.inst.map(x=>x.u+1),1); sel=null; persist(); fit(); renderPanel(); setMsg(`「${r.name}」を読み込みました`);} return; }
+  if(t.dataset.del){ if(t.dataset.arm==='1'){ S.saved=S.saved.filter(x=>x.name!==t.dataset.del); persist(); renderPanel(); }
+    else { t.dataset.arm='1'; t.textContent='本当に削除?'; } return; }
+  if(t.id==='exbtn'){ const o=JSON.stringify({v:1,site:S.site,inst:S.inst,dim:S.dim,qty:S.qty,wide:S.wide,noInner:S.noInner,saved:S.saved}); $('#ex').value=o;
+    try{ navigator.clipboard.writeText(o).then(()=>setMsg('コピーしました'),()=>setMsg('コピーできませんでした。枠内の文字を選んでコピーしてください')); }catch(err){ setMsg('枠内の文字を選んでコピーしてください'); } return; }
+  if(t.id==='imbtn'){ try{ const o=JSON.parse($('#im').value); if(!o||!o.site||!Array.isArray(o.inst)) throw 0;
+      snapshot(); S.site=o.site; S.inst=cleanInst(o.inst); S.dim=o.dim||{}; S.qty=o.qty||{}; S.wide=o.wide||{}; S.noInner=o.noInner||{}; if(Array.isArray(o.saved)) S.saved=o.saved;
+      S.uid=Math.max(1,...S.inst.map(x=>x.u+1)); sel=null; persist(); fit(); renderPanel(); setMsg('読み込みました'); }catch(err){ setMsg('読み込めませんでした。書き出した文字をそのまま貼ってください'); } return; }
+});
+$('#body').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='sw'||t.id==='sd'){ const w=parseFloat($('#sw').value),d=parseFloat($('#sd').value); if(w>=1&&d>=1){ S.site={w:Math.round(w*100),d:Math.round(d*100)}; persist(); fit(); } }
+  if(t.id==='cd'){ S.dist=t.checked; persist(); draw(); }
+  if(t.id==='cs'){ S.snap=t.checked; persist(); }
+  if(t.id==='cg'){ S.grid=t.checked; persist(); draw(); }
+  if(t.id==='cdt'){ S.detail=t.checked; persist(); draw(); }
+  if(t.id==='cgr'){ S.grass=t.checked; persist(); draw(); }
+  if(t.id==='ccl'){ S.color=t.checked; persist(); draw(); renderPanel(); }
+  if(t.id==='ix'||t.id==='iy'||t.id==='ir'){ const it=S.inst.find(x=>x.u===sel); if(it){ snapshot();
+      const v=parseFloat(t.value); if(!isNaN(v)){ if(t.id==='ix') it.x=v; if(t.id==='iy') it.y=v; if(t.id==='ir') it.r=((v%360)+360)%360; } persist(); draw(); } }
+});
+setInterval(()=>{ if(sel!=null && !S.inst.find(x=>x.u===sel)) sel=null; },2000);
+renderPanel();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
